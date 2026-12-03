@@ -1,0 +1,1 @@
+<span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7" ry="9.5" transform="rotate(35 12 12)" fill="#fff"/><path d="M17 5.5C13 8 15 11 12 12.5S9.5 17 7 18.5" fill="none" stroke="#7a4d2c" stroke-width="1.8" stroke-linecap="round"/></svg></span>
