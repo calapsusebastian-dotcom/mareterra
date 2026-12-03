@@ -27,5 +27,9 @@ class AppServiceProvider extends ServiceProvider
         // El cliente solo ve lotes que van en algún embarque.
         Gate::define('viewLot', fn (User $user, Lot $lot) => $user->role === 'cliente' ? (bool) $lot->shipment_id : ($user->isGrower() ? $own($user, $lot) : $user->allows('lotes.ver')));
         Paginator::defaultView('partials.pagination');
+        // Detrás del proxy del servidor las direcciones deben salir con https, o el navegador bloquea estilos y scripts.
+        if ($this->app->environment('production')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
     }
 }
