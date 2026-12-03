@@ -4,6 +4,42 @@ Requisitos del sistema: **PHP 8.3 o 8.4**, **MySQL**, extensiones `mbstring`, `o
 
 > Lo más cómodo es un plan con **SSH** (Business o Cloud). Sin SSH también se puede: ver la nota al final del paso 4.
 
+## Instalación rápida por la terminal del servidor (SSH)
+Haga primero el paso 1 (PHP, límites, base de datos y SSL) y luego:
+
+1. **Datos de conexión:** hPanel → Avanzado → **Acceso SSH** (actívelo). Anote la IP, el puerto (en Hostinger suele ser **65002**) y el usuario (`u123456789`).
+2. **Entrar al servidor** (PowerShell en su computador):
+   ```
+   ssh -p 65002 u123456789@IP-DEL-SERVIDOR
+   ```
+3. **Descargar el proyecto** (ya dentro del servidor):
+   ```
+   cd ~ && git clone https://github.com/calapsusebastian-dotcom/mareterra.git microlotes && cd microlotes
+   ```
+4. **Subir los datos del cliente** (en **otra** ventana de PowerShell de su computador, no en el servidor):
+   ```
+   scp -P 65002 "C:\Users\cafesp_auxtostadora\Desktop\Proyecto\proyecto emilio\microlotes\database\data\mare_terra.json" u123456789@IP-DEL-SERVIDOR:~/microlotes/database/data/
+   scp -P 65002 "C:\Users\cafesp_auxtostadora\Desktop\Proyecto\proyecto emilio\microlotes\database\data\certificado_13512.pdf" u123456789@IP-DEL-SERVIDOR:~/microlotes/database/data/
+   ```
+5. **Configurar** (en el servidor):
+   ```
+   cp .env.example .env
+   nano .env        # llene lo indicado en el paso 4 de más abajo; guarde con Ctrl+O, salga con Ctrl+X
+   ```
+6. **Instalar** (en el servidor):
+   ```
+   bash scripts/desplegar.sh primera
+   ```
+   El script revisa el `.env`, instala las dependencias, crea las tablas, carga los datos iniciales y deja todo en caché. Si algo está mal, se detiene y dice qué corregir.
+7. Continúe con el **paso 5** (apuntar el dominio a `public`) y el **paso 6** (primera revisión).
+
+**Para actualizar después** (cuando haya cambios en GitHub):
+```
+cd ~/microlotes && git pull && bash scripts/desplegar.sh actualizar
+```
+Si el servidor tiene otra versión de PHP por defecto, anteponga la versión: `PHP=php8.3 bash scripts/desplegar.sh primera`.
+
+---
 ## 1. Preparar Hostinger (hPanel)
 1. **PHP:** Avanzado → Configuración de PHP → versión **8.3** (o 8.4).
 2. **Límites de PHP** (en la misma pantalla), porque se suben fotografías del celular:
@@ -23,8 +59,8 @@ Esos dos archivos no están en GitHub. Cópielos con el Administrador de archivo
 
 Sin `mare_terra.json` no se crean los embarques ni las recetas del plan.
 
-## 4. Instalar
-Por SSH, dentro de `~/microlotes`:
+## 4. Instalar (a mano)
+Si prefiere no usar el script `scripts/desplegar.sh`, por SSH, dentro de `~/microlotes`:
 ```
 composer install --no-dev --optimize-autoloader
 cp .env.example .env
