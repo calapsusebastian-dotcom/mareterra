@@ -29,7 +29,8 @@ return new class extends Migration
             }
         } else {
             foreach (config('microlotes.recipes') as $name) {
-                $rows[$name] = [null, null, null];
+                $process = str_contains($name, 'Washed') ? 'lavado' : (str_contains($name, 'Honey') ? 'honey' : (str_contains($name, 'Natural') ? 'natural' : null));
+                $rows[$name] = [$process, null, null];
             }
         }
         // Recetas que ya estaban en tablas de precios, compromisos o lotes.

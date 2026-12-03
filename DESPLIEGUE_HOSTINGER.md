@@ -52,12 +52,12 @@ Suba el proyecto **fuera de la carpeta pública**, por ejemplo a `~/microlotes`.
 - Con Git (hPanel → Avanzado → Git) o por SSH: `git clone https://github.com/calapsusebastian-dotcom/mareterra.git microlotes`
 - O con el Administrador de archivos subiendo un .zip del proyecto y extrayéndolo.
 
-## 3. Subir los datos del cliente (¡antes de migrar!)
-Esos dos archivos no están en GitHub. Cópielos con el Administrador de archivos a `microlotes/database/data/`:
+## 3. Subir los datos del cliente (opcional, ¡antes de migrar!)
+Si **no** los sube, el sistema se instala limpio: sin productores, compromisos ni embarques, que se registran después desde el sistema. Si quiere cargar el plan Mare Terra, esos dos archivos no están en GitHub; cópielos con el Administrador de archivos a `microlotes/database/data/`:
 - `mare_terra.json`
 - `certificado_13512.pdf` (solo lo usa el lote de ejemplo)
 
-Sin `mare_terra.json` no se crean los embarques ni las recetas del plan.
+Sin `mare_terra.json` la instalación queda limpia (opción válida).
 
 ## 4. Instalar (a mano)
 Si prefiere no usar el script `scripts/desplegar.sh`, por SSH, dentro de `~/microlotes`:

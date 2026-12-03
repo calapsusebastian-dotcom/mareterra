@@ -5,7 +5,7 @@
 #   bash scripts/desplegar.sh actualizar   # después de un "git pull": actualiza dependencias y tablas
 #
 # Antes de la primera vez: copie .env.example a .env, llénelo (ver DESPLIEGUE_HOSTINGER.md)
-# y suba database/data/mare_terra.json.
+# (opcional: database/data/mare_terra.json con los datos del plan; sin él la instalación queda limpia).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -38,7 +38,7 @@ valor() { grep -E "^$1=" .env | head -1 | cut -d= -f2- | tr -d '"' || true; }
 bien "Configuración revisada"
 
 if [[ "$modo" == "primera" && ! -f database/data/mare_terra.json ]]; then
-    fallo "Falta database/data/mare_terra.json. Súbalo antes de instalar (sin él no se crean los embarques ni las recetas del plan)."
+    echo "! No hay database/data/mare_terra.json: la instalación quedará limpia (sin productores, compromisos ni embarques del plan)."
 fi
 
 # --- Dependencias y llave

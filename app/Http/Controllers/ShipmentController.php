@@ -57,11 +57,8 @@ class ShipmentController extends Controller
 
             return $template->milestones->map(fn ($m) => ['number' => $m->number, 'name' => $m->name, 'responsible' => $m->responsible, 'days' => $sail->diffInDays($m->planned_date, false)])->all();
         }
-        // Sin embarques, se parte del plan original.
-        $data = json_decode(file_get_contents(database_path('data/mare_terra.json')), true);
-        $sail = Carbon::parse($data['ships'][0]['dates'][14]);
-
-        return collect($data['hitos'])->map(fn ($h, $i) => ['number' => (int) $h['n'], 'name' => $h['name'], 'responsible' => $h['who'], 'days' => $sail->diffInDays(Carbon::parse($data['ships'][0]['dates'][$i]), false)])->all();
+        // Sin embarques, se parte de los hitos y plazos habituales del plan.
+        return array_map(fn ($h) => ['number' => $h[0], 'name' => $h[1], 'responsible' => $h[2], 'days' => $h[3]], Shipment::DEFAULT_MILESTONES);
     }
 
     public function create()

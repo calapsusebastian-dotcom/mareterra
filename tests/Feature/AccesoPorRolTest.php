@@ -155,6 +155,36 @@ class AccesoPorRolTest extends TestCase
         }
     }
 
+    public function test_sin_el_archivo_del_plan_el_sistema_sigue_funcionando(): void
+    {
+        $file = database_path('data/mare_terra.json');
+        $hidden = $file.'.oculto';
+        rename($file, $hidden);
+        try {
+            // Tabla de precios por receta: las recetas activas, con las casillas vacías.
+            $values = \App\Models\PriceTable::mareTerraValues();
+            $this->assertSame(\App\Models\Recipe::activeNames(), array_keys($values['recipes']));
+            $this->assertSame([null, null, null, null], $values['recipes']['DF Washed']['bajo']);
+            $this->as('admin')->get('/precios/tablas/nueva?modelo=mareterra')->assertOk();
+
+            // Un embarque nuevo, sin ningún embarque previo, nace con sus 20 hitos.
+            \App\Models\Shipment::query()->delete();
+            $this->post('/embarques', ['sails_at' => '2027-05-20', 'kg' => 1000])->assertSessionHasNoErrors();
+            $shipment = \App\Models\Shipment::firstOrFail();
+            $this->assertSame(20, $shipment->milestones()->count());
+            $this->assertSame('2027-05-20', $shipment->milestones()->where('number', 15)->first()->planned_date->toDateString());
+            $this->assertSame('2027-02-08', $shipment->milestones()->where('number', 1)->first()->planned_date->toDateString());
+
+            // El simulador del cliente depende del archivo: sin él no aparece en el menú ni abre.
+            $this->get('/precios/simulador-cliente')->assertNotFound();
+            $this->assertStringNotContainsString('Simulador cliente', $this->get('/clave')->getContent());
+        } finally {
+            rename($hidden, $file);
+        }
+        $this->assertFileExists($file);
+        $this->as('admin')->get('/clave')->assertSee('Simulador cliente');
+    }
+
     public function test_el_sistema_tiene_su_propio_icono(): void
     {
         foreach (['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'] as $file) {

@@ -24,9 +24,14 @@ class DatabaseSeeder extends Seeder
             'values' => PriceTable::emptyValues(), 'active' => true, 'official' => false,
             'notes' => 'Todos los reconocimientos están en cero. Gerencia debe diligenciarlos y marcar la tabla como oficial.',
         ]);
-        if (Producer::count() === 0) {
+        // Los productores, compromisos y el lote de ejemplo salen del plan Mare Terra: sin ese archivo la instalación queda limpia.
+        if (Producer::count() === 0 && is_file(database_path('data/mare_terra.json'))) {
             $this->mareTerra();
             $this->sampleLot();
+        }
+        // Los compromisos necesitan un periodo: si no hay ninguno, se crea uno que se puede editar.
+        if (Period::count() === 0) {
+            Period::create(['name' => 'Periodo '.today()->year, 'starts_at' => today()->startOfYear(), 'ends_at' => today()->addYear()->endOfYear()]);
         }
     }
 

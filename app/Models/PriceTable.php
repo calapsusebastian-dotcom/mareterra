@@ -22,7 +22,14 @@ class PriceTable extends Model
     /** Valores del dashboard Mare Terra 2026-2027: precio base por receta, rango NY y banda. */
     public static function mareTerraValues(): array
     {
-        $data = json_decode(file_get_contents(database_path('data/mare_terra.json')), true);
+        $path = database_path('data/mare_terra.json');
+        if (! is_file($path)) {
+            // Sin el archivo del plan: las recetas activas con las casillas vacías y los suplementos habituales.
+            $empty = array_fill_keys(['bajo', 'medio', 'alto'], [null, null, null, null]);
+
+            return ['recipes' => array_fill_keys(Recipe::activeNames(), $empty), 'genetics' => ['V1' => 0, 'V2' => 100, 'V3' => 400], 'mtcp' => 40, 'delux' => 1500];
+        }
+        $data = json_decode(file_get_contents($path), true);
         $recipes = [];
         foreach ($data['procs'] as $p) {
             $recipes[$p['name']] = ['bajo' => $p['tiers']['u'], 'medio' => $p['tiers']['m'], 'alto' => $p['tiers']['o']];

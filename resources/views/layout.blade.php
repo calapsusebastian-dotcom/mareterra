@@ -58,7 +58,7 @@
             ];
         @endphp
         @foreach ($menu as $group => $items)
-            @php($items = array_filter($items, fn ($i) => $user->allows($i[3])))
+            @php($items = array_filter($items, fn ($i) => $user->allows($i[3]) && ($i[0] !== 'pricing.client' || is_file(database_path('data/mare_terra.json')))))
             @if ($items)
                 <h4>{{ $group }}</h4>
                 @foreach ($items as $i)
